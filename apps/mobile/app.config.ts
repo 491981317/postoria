@@ -39,7 +39,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   web: {
+    // Single-page web build, deployed to https://app.postoria.us.com (see vercel.json).
+    output: 'single',
     favicon: './assets/favicon.png',
+    name: 'Postoria',
+    shortName: 'Postoria',
+    themeColor: '#1E40AF',
+    backgroundColor: '#F2F2F7',
   },
   plugins: [
     'expo-router',

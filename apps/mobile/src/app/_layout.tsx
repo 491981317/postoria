@@ -1,18 +1,30 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/data/AuthContext';
 import { CardsProvider } from '@/data/CardsContext';
 import { S } from '@/lib/strings';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { C, T } from '@/theme';
+import { C, T, shadow } from '@/theme';
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Root />
+      <WebFrame>
+        <Root />
+      </WebFrame>
     </AuthProvider>
+  );
+}
+
+/** In a browser, show the app as a phone-width column so it looks the same on desktop. */
+function WebFrame({ children }: { children: React.ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={styles.webOuter}>
+      <View style={[styles.webInner, shadow(3)]}>{children}</View>
+    </View>
   );
 }
 
@@ -68,5 +80,7 @@ function Root() {
 }
 
 const styles = StyleSheet.create({
+  webOuter: { flex: 1, alignItems: 'center', backgroundColor: '#CBD5E1' },
+  webInner: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: C.bg, overflow: 'hidden' } as ViewStyle,
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12, backgroundColor: C.bg },
 });

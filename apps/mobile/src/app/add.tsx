@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Stack, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FoundCard } from '@/components/FoundCard';
@@ -18,14 +18,23 @@ type Mode = 'scan' | 'paste';
 
 export default function AddCardScreen() {
   const { lookupPublicCard } = useCards();
-  // The web preview has no reliable camera; default to pasting there.
-  const [mode, setMode] = useState<Mode>(Platform.OS === 'web' ? 'paste' : 'scan');
+  const [mode, setMode] = useState<Mode>('scan');
   const [input, setInput] = useState('');
   const [found, setFound] = useState<PublicCard | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(true);
   const handling = useRef(false);
+
+  // In a browser without a camera (most desktops), start on Paste Link.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    CameraView.isAvailableAsync()
+      .then((ok) => {
+        if (!ok) setMode('paste');
+      })
+      .catch(() => setMode('paste'));
+  }, []);
 
   // Only one camera preview may run at a time: stop it when this screen loses focus.
   useFocusEffect(
@@ -124,10 +133,12 @@ export default function AddCardScreen() {
 
 function Scanner({ active, onScanned }: { active: boolean; onScanned: (r: { data: string }) => void }) {
   const [permission, requestPermission] = useCameraPermissions();
+  const [failed, setFailed] = useState(false);
 
-  if (Platform.OS === 'web') {
+  if (failed) {
     return <Placeholder icon="camera-outline" text={S.add.cameraUnavailable} />;
   }
+
   if (!permission) return <View style={styles.camera} />;
   if (!permission.granted) {
     return (
@@ -147,6 +158,7 @@ function Scanner({ active, onScanned }: { active: boolean; onScanned: (r: { data
             facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
             onBarcodeScanned={onScanned}
+            onMountError={() => setFailed(true)}
           />
         ) : null}
         <View style={styles.reticle} pointerEvents="none" />

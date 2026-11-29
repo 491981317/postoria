@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { CardFace } from '@/components/CardFace';
@@ -29,8 +29,23 @@ export default function MyCardScreen() {
 
   const theme = themeOf(card);
   const url = publicCardUrl(card.id);
-  const share = () =>
+  const share = async () => {
+    // Browsers without the Web Share API (most desktops): copy the link instead.
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.share) {
+      try {
+        await navigator.clipboard.writeText(url);
+        window.alert(S.detail.linkCopied);
+      } catch (e) {
+        showError(e);
+      }
+      return;
+    }
     Share.share({ message: S.detail.shareMessage(displayName(card), url), url }).catch(showError);
+  };
+  // Apple Wallet passes only open on Apple devices.
+  const walletSupported =
+    Platform.OS === 'ios' ||
+    (Platform.OS === 'web' && typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -60,6 +75,7 @@ export default function MyCardScreen() {
           <View style={styles.actions}>
             <Button label={S.detail.share} icon="share-outline" onPress={share} style={styles.action} />
             {/* Replace with Apple's official "Add to Apple Wallet" badge artwork before App Store review. */}
+            {walletSupported ? (
             <Button
               label={S.detail.addToWallet}
               icon="wallet-outline"
@@ -67,6 +83,7 @@ export default function MyCardScreen() {
               onPress={() => Linking.openURL(walletPassUrl(card.id)).catch(showError)}
               style={styles.action}
             />
+            ) : null}
           </View>
         </View>
       ) : (

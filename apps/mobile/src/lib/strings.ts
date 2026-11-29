@@ -54,6 +54,7 @@ export const S = {
     privateNoQr: 'Private cards don’t have a QR code. Turn on “Public” to share.',
     scanHint: 'Scan with any iPhone camera',
     share: 'Share Link',
+    linkCopied: 'Link copied to clipboard.',
     shareMessage: (title: string, url: string) => `${title}\n${url}`,
     addToWallet: 'Add to Apple Wallet',
     addToContacts: 'Add to Contacts',
