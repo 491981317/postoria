@@ -41,19 +41,31 @@ cd apps/web && npm install
 复制 `apps/mobile/.env.example`、`apps/web/.env.example` 为 `.env.local` 再填写，`.env*` 不会提交到 git。
 所有依赖域名、公司信息、Apple 账号的值都做成了环境变量，未配置时使用占位或自动隐藏对应功能。
 
+## 线上环境
+
+| 部分 | 位置 |
+|---|---|
+| 网站 | https://postoria.us.com（Vercel 项目 `postoria`，Root Directory `apps/web`，推送 `main` 自动部署） |
+| 代码 | GitHub 私有仓库 `491981317/postoria` |
+| 数据库/登录/存储 | Supabase 项目 `ecard`（美国东部） |
+| 发信 | Resend，域名 `postoria.us.com`，发件人 `Postoria <no-reply@postoria.us.com>` |
+| DNS | Porkbun：根域名 A → Vercel；`resend._domainkey`、`rsend`、`send`、`_dmarc` → Resend |
+
+Vercel 环境变量：`SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`NEXT_PUBLIC_SITE_URL`。
+
 ## 上线前清单
 
 | 事项 | 需要什么 | 填到哪里 |
 |---|---|---|
-| 域名 + 部署网页 | 买域名，部署 `apps/web`（如 Vercel） | web `NEXT_PUBLIC_SITE_URL`，mobile `EXPO_PUBLIC_WEB_BASE_URL`、`APP_DOMAIN` |
-| 发件邮箱 | Resend 验证域名 | Supabase → Authentication → SMTP 的发件人 |
+| ~~域名 + 部署网页~~ | 已完成 | — |
+| ~~发件邮箱~~ | 已完成 | — |
 | Bundle ID | 确定后不可改 | mobile `IOS_BUNDLE_ID`，web `IOS_BUNDLE_ID` |
 | Universal Links | Apple Team ID | web `APPLE_TEAM_ID` |
 | Sign in with Apple | Supabase 开启 Apple provider，Client IDs 填 Bundle ID 和 `host.exp.Exponent` | Supabase 后台 |
 | Apple Wallet | Pass Type ID 证书、私钥、WWDR 证书 | web `APPLE_PASS_*`、`APPLE_WWDR_CERT` |
 | 法律文件 | 公司名、联系邮箱、所在州；请律师审阅 | web `NEXT_PUBLIC_COMPANY_NAME` 等 |
 | “Add to Apple Wallet” 按钮 | 换成 Apple 官方徽章图 | `apps/mobile/src/app/card/[id].tsx` |
-| 启动图 | 需安装 `expo-splash-screen` 并配置 | `app.config.ts`（图片已生成：`assets/splash-icon.png`） |
+| 验证码位数 | 目前是 8 位；想改成美国常见的 6 位可在 Supabase → Authentication → Providers → Email 设置 | Supabase 后台 |
 
 ## 数据库
 
