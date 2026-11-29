@@ -1,6 +1,18 @@
 import { getPublicCard } from '@/lib/cards';
 import { buildVCard } from '@/lib/vcard';
 
+/**
+ * 名片链接的域名：优先用 NEXT_PUBLIC_SITE_URL（线上应设置）；
+ * 未设置时用请求的 Host 头（request.url 在监听 0.0.0.0 时会变成 http://0.0.0.0:3000）。
+ */
+function siteOrigin(request: Request) {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) return configured;
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  const proto = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
+  return host ? `${proto}://${host}` : request.url;
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = await getPublicCard(id);
@@ -8,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return new Response('Not found', { status: 404 });
   }
 
-  const cardUrl = new URL(`/c/${card.id}`, request.url).toString();
+  const cardUrl = new URL(`/c/${card.id}`, siteOrigin(request)).toString();
   const body = buildVCard(card, cardUrl);
   const filename = `${card.title.split('·')[0].trim() || 'contact'}.vcf`;
 
