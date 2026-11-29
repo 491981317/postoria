@@ -9,3 +9,6 @@ node_modules/
 # Supabase CLI 本地文件
 supabase/.temp/
 supabase/.branches/
+
+# Local build artifacts
+builds/
