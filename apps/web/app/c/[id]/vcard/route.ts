@@ -1,18 +1,8 @@
 import { getPublicCard } from '@/lib/cards';
-import { buildVCard, contactName } from '@/lib/vcard';
-
-/**
- * Domain written into the vCard's card link: NEXT_PUBLIC_SITE_URL in production,
- * otherwise the request's Host header (request.url is http://0.0.0.0:3000 when
- * the dev server listens on all interfaces).
- */
-function siteOrigin(request: Request) {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured;
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  const proto = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
-  return host ? `${proto}://${host}` : request.url;
-}
+import { fetchCardImage } from '@/lib/fetch-image';
+import { siteOrigin } from '@/lib/origin';
+import { displayName } from '@/lib/types';
+import { buildVCard, type VCardPhoto } from '@/lib/vcard';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,8 +12,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
 
   const cardUrl = new URL(`/c/${card.id}`, siteOrigin(request)).toString();
-  const body = buildVCard(card, cardUrl);
-  const filename = `${contactName(card)}.vcf`;
+
+  // Embed the photo (JPEG/PNG only; iOS Contacts ignores other formats).
+  const image = await fetchCardImage(card.photo_path, 700_000);
+  let photo: VCardPhoto | null = null;
+  if (image?.contentType.includes('jpeg')) photo = { base64: image.buffer.toString('base64'), type: 'JPEG' };
+  else if (image?.contentType.includes('png')) photo = { base64: image.buffer.toString('base64'), type: 'PNG' };
+
+  const body = buildVCard(card, cardUrl, photo);
+  const filename = `${displayName(card)}.vcf`;
   const asciiName = filename.replace(/[^\x20-\x7E]/g, '').replace(/["\\]/g, '') || 'contact.vcf';
 
   return new Response(body, {

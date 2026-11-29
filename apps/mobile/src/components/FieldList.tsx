@@ -1,8 +1,10 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FIELD_ICONS, Icon } from '@/components/Icon';
 import { displayValue, fieldHref } from '@/lib/format';
 import { S } from '@/lib/strings';
 import type { CardField } from '@/types/card';
+import { C, R, S as SP, T } from '@/theme';
 
 export function FieldList({ fields }: { fields: CardField[] }) {
   const visible = fields.filter((f) => f.value.trim());
@@ -16,12 +18,18 @@ export function FieldList({ fields }: { fields: CardField[] }) {
             key={`${f.order}-${i}`}
             disabled={!href}
             onPress={() => href && Linking.openURL(href)}
-            style={[styles.row, i === visible.length - 1 && { borderBottomWidth: 0 }]}
+            accessibilityRole={href ? 'link' : undefined}
+            style={({ pressed }) => [styles.row, pressed && href ? { backgroundColor: '#F8FAFC' } : null]}
           >
-            <Text style={styles.label}>{f.label || S.fieldTypes[f.type]}</Text>
-            <Text style={[styles.value, href && styles.link]} selectable>
-              {displayValue(f)}
-            </Text>
+            <View style={styles.iconWrap}>
+              <Icon name={FIELD_ICONS[f.type]} size={18} color={C.tint} />
+            </View>
+            <View style={[styles.text, i < visible.length - 1 && styles.divider]}>
+              <Text style={styles.label}>{f.label || S.fieldTypes[f.type]}</Text>
+              <Text style={[styles.value, href && styles.link]} selectable>
+                {displayValue(f)}
+              </Text>
+            </View>
           </Pressable>
         );
       })}
@@ -30,14 +38,20 @@ export function FieldList({ fields }: { fields: CardField[] }) {
 }
 
 const styles = StyleSheet.create({
-  list: { backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden' },
-  row: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ddd',
+  list: { backgroundColor: C.surface, borderRadius: R.lg, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', paddingLeft: SP.lg },
+  iconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: C.tintSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SP.md,
   },
-  label: { fontSize: 12, color: '#888' },
-  value: { fontSize: 16, marginTop: 2 },
-  link: { color: '#007AFF' },
+  text: { flex: 1, paddingVertical: 11, paddingRight: SP.lg },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
+  label: T.caption,
+  value: { fontSize: 16, color: C.text, marginTop: 1 },
+  link: { color: C.tint },
 });

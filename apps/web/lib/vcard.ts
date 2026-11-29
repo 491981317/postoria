@@ -47,7 +47,13 @@ export function contactName(card: PublicCard) {
 
 const SOCIAL_TYPE = { linkedin: 'linkedin', instagram: 'instagram', x: 'twitter' } as const;
 
-export function buildVCard(card: PublicCard, cardUrl: string) {
+/** Embedded photo; iOS Contacts does not download photo URLs. */
+export interface VCardPhoto {
+  base64: string;
+  type: 'JPEG' | 'PNG';
+}
+
+export function buildVCard(card: PublicCard, cardUrl: string, photo?: VCardPhoto | null) {
   const fields = sortedFields(card).filter((f) => f.value.trim());
   const name = contactName(card);
   const notes: string[] = [];
@@ -92,6 +98,7 @@ export function buildVCard(card: PublicCard, cardUrl: string) {
   }
 
   lines.push(`URL:${esc(cardUrl)}`);
+  if (photo) lines.push(`PHOTO;ENCODING=b;TYPE=${photo.type}:${photo.base64}`);
   if (notes.length) lines.push(`NOTE:${esc(notes.join('\n'))}`);
   lines.push('END:VCARD');
 

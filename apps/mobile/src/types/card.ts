@@ -38,6 +38,9 @@ export interface Card {
   title: string;
   fields: CardField[];
   theme: Partial<CardTheme>;
+  /** Storage paths in the card-images bucket ("<owner id>/<file>"). */
+  photo_path: string | null;
+  logo_path: string | null;
   schema_version: number;
   is_public: boolean;
   created_at: string;
@@ -45,7 +48,10 @@ export interface Card {
 }
 
 /** What get_public_card / list_my_saved_cards expose about someone else's card. */
-export type PublicCard = Pick<Card, 'id' | 'title' | 'fields' | 'theme' | 'schema_version' | 'updated_at'>;
+export type PublicCard = Pick<
+  Card,
+  'id' | 'title' | 'fields' | 'theme' | 'photo_path' | 'logo_path' | 'schema_version' | 'updated_at'
+>;
 
 export interface SavedCard {
   card: PublicCard;
@@ -60,6 +66,8 @@ export interface CardInput {
   fields: CardField[];
   theme: CardTheme;
   is_public: boolean;
+  photo_path: string | null;
+  logo_path: string | null;
 }
 
 export const THEMES: CardTheme[] = [
@@ -74,6 +82,16 @@ export const DEFAULT_THEME = THEMES[0];
 
 export function themeOf(card: Pick<Card, 'theme'>): CardTheme {
   return { ...DEFAULT_THEME, ...card.theme };
+}
+
+/** "Alex Morgan – Work" → "Alex Morgan" */
+export function displayName(card: Pick<Card, 'title'>) {
+  return card.title.split(/\s+[–—\-·|]\s+/)[0].trim() || card.title;
+}
+
+export function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?';
 }
 
 export function sortedFields(card: Pick<Card, 'fields'>) {

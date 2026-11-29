@@ -14,6 +14,8 @@ export default function NewCardScreen() {
         title: '',
         is_public: true,
         theme: DEFAULT_THEME,
+        photo_path: null,
+        logo_path: null,
         fields: [
           { type: 'job_title', label: S.fieldTypes.job_title, value: '', order: 0 },
           { type: 'company', label: S.fieldTypes.company, value: '', order: 1 },

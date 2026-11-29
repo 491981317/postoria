@@ -1,36 +1,46 @@
-import { router, Stack } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { FieldList } from '@/components/FieldList';
+import { FoundCard } from '@/components/FoundCard';
 import { HeaderButton } from '@/components/HeaderButton';
+import { Icon } from '@/components/Icon';
+import { Button } from '@/components/ui';
 import { useCards } from '@/data/CardsContext';
 import { parseCardId } from '@/lib/format';
 import { goBack } from '@/lib/nav';
 import { S } from '@/lib/strings';
-import { sortedFields, themeOf, type PublicCard } from '@/types/card';
+import type { PublicCard } from '@/types/card';
+import { C, R, S as SP, T } from '@/theme';
+
+type Mode = 'scan' | 'paste';
 
 export default function AddCardScreen() {
-  const { lookupPublicCard, saveCard, myCards, saved } = useCards();
+  const { lookupPublicCard } = useCards();
+  // The web preview has no reliable camera; default to pasting there.
+  const [mode, setMode] = useState<Mode>(Platform.OS === 'web' ? 'paste' : 'scan');
   const [input, setInput] = useState('');
   const [found, setFound] = useState<PublicCard | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(true);
+  const handling = useRef(false);
 
-  const lookUp = async () => {
+  // Only one camera preview may run at a time: stop it when this screen loses focus.
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  const lookUp = async (raw: string) => {
     setFound(null);
     setMessage(null);
-    const id = parseCardId(input);
+    const id = parseCardId(raw);
     if (!id) {
       setMessage(S.add.invalid);
-      return;
-    }
-    if (myCards.some((c) => c.id === id)) {
-      setMessage(S.add.ownCard);
-      return;
-    }
-    if (saved.some((s) => s.card.id === id)) {
-      setMessage(S.add.alreadySaved);
       return;
     }
     setBusy(true);
@@ -45,69 +55,145 @@ export default function AddCardScreen() {
     }
   };
 
-  const save = async () => {
-    if (!found) return;
-    setBusy(true);
-    try {
-      await saveCard(found.id);
-      router.replace({ pathname: '/saved/[id]', params: { id: found.id } });
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : S.common.somethingWrong);
-      setBusy(false);
-    }
+  const onScanned = async ({ data }: { data: string }) => {
+    if (handling.current || found) return;
+    handling.current = true;
+    await lookUp(data);
+    // Allow another scan after a short pause if this one wasn't a card.
+    setTimeout(() => {
+      handling.current = false;
+    }, 1500);
   };
 
-  const theme = found ? themeOf(found) : null;
+  return (
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => goBack()} /> }} />
+
+      {!found ? (
+        <View style={styles.segment}>
+          {(['scan', 'paste'] as const).map((m) => (
+            <Pressable
+              key={m}
+              onPress={() => {
+                setMode(m);
+                setMessage(null);
+              }}
+              style={[styles.segmentItem, mode === m && styles.segmentActive]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === m }}
+            >
+              <Text style={[styles.segmentText, mode === m && styles.segmentTextActive]}>
+                {m === 'scan' ? S.add.scanTab : S.add.pasteTab}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {found ? (
+        <FoundCard card={found} />
+      ) : mode === 'scan' ? (
+        <Scanner active={focused && !busy} onScanned={onScanned} />
+      ) : (
+        <View style={styles.paste}>
+          <Text style={T.callout}>{S.add.hint}</Text>
+          <TextInput
+            value={input}
+            onChangeText={(v) => {
+              setInput(v);
+              setMessage(null);
+            }}
+            placeholder={S.add.placeholder}
+            placeholderTextColor={C.tertiary}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            returnKeyType="search"
+            onSubmitEditing={() => lookUp(input)}
+            style={styles.input}
+          />
+          <Button label={S.add.lookUp} icon="search" onPress={() => lookUp(input)} busy={busy} disabled={!input.trim()} />
+        </View>
+      )}
+
+      {busy && mode === 'scan' ? <ActivityIndicator /> : null}
+      {message ? <Text style={styles.message}>{message}</Text> : null}
+    </ScrollView>
+  );
+}
+
+function Scanner({ active, onScanned }: { active: boolean; onScanned: (r: { data: string }) => void }) {
+  const [permission, requestPermission] = useCameraPermissions();
+
+  if (Platform.OS === 'web') {
+    return <Placeholder icon="camera-outline" text={S.add.cameraUnavailable} />;
+  }
+  if (!permission) return <View style={styles.camera} />;
+  if (!permission.granted) {
+    return (
+      <View style={styles.permission}>
+        <Placeholder icon="camera-outline" text={S.add.cameraPermission} />
+        <Button label={S.add.allowCamera} onPress={requestPermission} />
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => goBack()} /> }} />
-      <Text style={styles.hint}>{S.add.hint}</Text>
-      <TextInput
-        value={input}
-        onChangeText={(v) => {
-          setInput(v);
-          setFound(null);
-          setMessage(null);
-        }}
-        placeholder={S.add.placeholder}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        returnKeyType="search"
-        onSubmitEditing={lookUp}
-        style={styles.input}
-      />
-      {!found && (
-        <Pressable onPress={lookUp} disabled={busy || !input.trim()} style={[styles.button, (busy || !input.trim()) && styles.off]}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{S.add.lookUp}</Text>}
-        </Pressable>
-      )}
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+    <View>
+      <View style={styles.camera}>
+        {active ? (
+          <CameraView
+            style={StyleSheet.absoluteFill}
+            facing="back"
+            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            onBarcodeScanned={onScanned}
+          />
+        ) : null}
+        <View style={styles.reticle} pointerEvents="none" />
+      </View>
+      <Text style={[T.callout, styles.scanHint]}>{S.add.scanHint}</Text>
+    </View>
+  );
+}
 
-      {found && theme ? (
-        <>
-          <View style={[styles.preview, { backgroundColor: theme.background }]}>
-            <Text style={[styles.previewTitle, { color: theme.foreground }]}>{found.title}</Text>
-          </View>
-          <FieldList fields={sortedFields(found)} />
-          <Pressable onPress={save} disabled={busy} style={[styles.button, busy && styles.off]}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{S.add.save}</Text>}
-          </Pressable>
-        </>
-      ) : null}
+function Placeholder({ icon, text }: { icon: 'camera-outline'; text: string }) {
+  return (
+    <View style={[styles.camera, styles.placeholder]}>
+      <Icon name={icon} size={36} color={C.tertiary} />
+      <Text style={[T.callout, { textAlign: 'center' }]}>{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, gap: 12 },
-  hint: { fontSize: 15, color: '#555' },
-  input: { backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16 },
-  button: { backgroundColor: '#007AFF', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  off: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  message: { color: '#B42318', textAlign: 'center' },
-  preview: { borderRadius: 16, padding: 20, minHeight: 100 },
-  previewTitle: { fontSize: 20, fontWeight: '700' },
+  container: { padding: SP.lg, gap: SP.lg, paddingBottom: SP.xxl },
+  segment: { flexDirection: 'row', backgroundColor: '#E2E8F0', borderRadius: R.md, padding: 3 },
+  segmentItem: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+  segmentActive: { backgroundColor: C.surface },
+  segmentText: { fontSize: 15, fontWeight: '500', color: C.secondary },
+  segmentTextActive: { color: C.text, fontWeight: '600' },
+  camera: { aspectRatio: 1, borderRadius: R.xl, overflow: 'hidden', backgroundColor: '#0B1220' },
+  reticle: {
+    position: 'absolute',
+    top: '20%',
+    left: '20%',
+    right: '20%',
+    bottom: '20%',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.9)',
+    borderRadius: R.lg,
+  },
+  scanHint: { textAlign: 'center', marginTop: SP.md },
+  placeholder: { alignItems: 'center', justifyContent: 'center', gap: SP.md, padding: SP.xl, backgroundColor: C.surface },
+  permission: { gap: SP.md },
+  paste: { gap: SP.md },
+  input: {
+    backgroundColor: C.surface,
+    borderRadius: R.md,
+    paddingHorizontal: SP.lg,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: C.text,
+  },
+  message: { color: C.danger, textAlign: 'center' },
 });

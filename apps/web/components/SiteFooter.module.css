@@ -1,0 +1,19 @@
+.footer {
+  padding: 32px 16px 40px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--subtle);
+  display: grid;
+  gap: 6px;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.links a:hover {
+  color: var(--link);
+}

@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, View } from 'react-native';
+import { Icon } from '@/components/Icon';
+import { C } from '@/theme';
 
 /**
  * 只用 React Native 自带的 PanResponder + Animated 实现的拖动排序列表，
@@ -136,7 +138,7 @@ function Row({
       accessibilityLabel="Reorder"
       style={{ width: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', userSelect: 'none' }}
     >
-      <Animated.Text style={{ fontSize: 20, color: '#999' }}>≡</Animated.Text>
+      <Icon name="reorder-three" size={22} color={C.tertiary} />
     </View>
   );
 

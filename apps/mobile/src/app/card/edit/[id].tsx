@@ -23,9 +23,18 @@ export default function EditCardScreen() {
 
   return (
     <CardEditor
+      // Re-initialise if fresher server data replaces the offline-cache copy.
+      key={card.updated_at}
       title={S.editor.editTitle}
       cardId={card.id}
-      initial={{ title: card.title, is_public: card.is_public, theme: themeOf(card), fields: card.fields }}
+      initial={{
+        title: card.title,
+        is_public: card.is_public,
+        theme: themeOf(card),
+        fields: card.fields,
+        photo_path: card.photo_path,
+        logo_path: card.logo_path,
+      }}
       onSave={async (input) => {
         await updateCard(card.id, input);
         goBack({ pathname: '/card/[id]', params: { id: card.id } });

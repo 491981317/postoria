@@ -33,6 +33,9 @@ export interface PublicCard {
   title: string;
   fields: CardField[];
   theme: Partial<CardTheme>;
+  /** Storage paths in the card-images bucket. */
+  photo_path: string | null;
+  logo_path: string | null;
   schema_version: number;
   updated_at: string;
 }
@@ -41,6 +44,16 @@ export const DEFAULT_THEME: CardTheme = { background: '#1F3A5F', foreground: '#F
 
 export function themeOf(card: Pick<PublicCard, 'theme'>): CardTheme {
   return { ...DEFAULT_THEME, ...card.theme };
+}
+
+/** "Alex Morgan – Work" → "Alex Morgan" */
+export function displayName(card: Pick<PublicCard, 'title'>) {
+  return card.title.split(/\s+[–—\-·|]\s+/)[0].trim() || card.title;
+}
+
+export function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?';
 }
 
 export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
