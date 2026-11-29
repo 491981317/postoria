@@ -71,7 +71,8 @@ export function DraggableList<T>({
   );
 
   return (
-    <View style={{ height: rowHeight * count }}>
+    // userSelect：网页版拖动时不选中文字（iOS 上无影响）
+    <View style={{ height: rowHeight * count, userSelect: dragIndex === null ? 'auto' : 'none' }}>
       {items.map((item, index) => {
         let shift = 0;
         if (dragIndex !== null && hoverIndex !== null && index !== dragIndex) {
@@ -133,7 +134,7 @@ function Row({
       {...responder.panHandlers}
       hitSlop={8}
       accessibilityLabel="拖动排序"
-      style={{ width: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', userSelect: 'none' }}
     >
       <Animated.Text style={{ fontSize: 20, color: '#999' }}>≡</Animated.Text>
     </View>

@@ -145,7 +145,7 @@ function Editor({ card }: { card: Card }) {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: 16, gap: 12, paddingBottom: 48 },
-  headerButton: { color: '#007AFF', fontSize: 17 },
+  headerButton: { color: '#007AFF', fontSize: 17, paddingHorizontal: 8 },
   box: { backgroundColor: '#fff', borderRadius: 12, padding: 16, gap: 8 },
   label: { fontSize: 12, color: '#888' },
   input: { fontSize: 17, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ccc' },

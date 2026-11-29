@@ -76,7 +76,7 @@ export default function CardDetailScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: 16, gap: 16 },
-  headerButton: { color: '#007AFF', fontSize: 17 },
+  headerButton: { color: '#007AFF', fontSize: 17, paddingHorizontal: 8 },
   hero: { borderRadius: 16, padding: 20, alignItems: 'center', gap: 16 },
   heroTitle: { fontSize: 22, fontWeight: '700' },
   qrBox: { backgroundColor: '#fff', padding: 16, borderRadius: 12, minHeight: 80, justifyContent: 'center' },

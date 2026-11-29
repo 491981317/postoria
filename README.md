@@ -18,6 +18,7 @@ cd apps/web && npm install
 ## 开发
 
 - App：`npm run mobile`，用 iPhone 上的 Expo Go 扫描终端里的二维码
+- App 网页版（快速调试，不能代替真机）：`cd apps/mobile && npm run web`，打开 http://localhost:8081
 - 网页：`npm run web`，打开 http://localhost:3000
 - 类型检查：`npm run typecheck`
 
