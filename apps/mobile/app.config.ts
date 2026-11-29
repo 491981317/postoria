@@ -2,17 +2,17 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // Values that depend on accounts/domains not set up yet come from env
 // (apps/mobile/.env.local locally, EAS environment variables in the cloud).
-//   IOS_BUNDLE_ID  e.g. com.yourcompany.ecard (permanent once on the App Store)
-//   APP_DOMAIN     e.g. ecard.app — enables Universal Links (https://<domain>/c/<id> opens the app)
-const bundleIdentifier = process.env.IOS_BUNDLE_ID ?? 'com.example.ecard';
+//   IOS_BUNDLE_ID  e.g. com.yourcompany.postoria (permanent once on the App Store)
+//   APP_DOMAIN     e.g. postoria.us.com — enables Universal Links (https://<domain>/c/<id> opens the app)
+const bundleIdentifier = process.env.IOS_BUNDLE_ID ?? 'com.example.postoria';
 const appDomain = process.env.APP_DOMAIN;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'ECard',
-  slug: 'ecard',
+  name: 'Postoria',
+  slug: 'postoria',
   version: '1.0.0',
-  scheme: 'ecard',
+  scheme: 'postoria',
   orientation: 'portrait',
   icon: './assets/icon.png',
   // The UI is designed for light mode only.
@@ -44,9 +44,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 220,
+        resizeMode: 'contain',
+        backgroundColor: '#1E40AF',
+      },
+    ],
+    [
       'expo-camera',
       {
-        cameraPermission: 'ECard uses the camera to scan QR codes on other people’s business cards.',
+        cameraPermission: 'Postoria uses the camera to scan QR codes on other people’s business cards.',
         microphonePermission: false,
         recordAudioAndroid: false,
         barcodeScannerEnabled: true,
@@ -55,7 +64,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        photosPermission: 'ECard uses your photos so you can add a profile photo or company logo to your card.',
+        photosPermission: 'Postoria uses your photos so you can add a profile photo or company logo to your card.',
         cameraPermission: false,
         microphonePermission: false,
       },

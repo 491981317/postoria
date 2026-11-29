@@ -13,7 +13,7 @@ import { sortedFields } from './cards';
 
 /**
  * Apple Wallet pass signing material. All come from the Apple Developer account:
- *   APPLE_PASS_TYPE_ID         e.g. pass.com.yourcompany.ecard
+ *   APPLE_PASS_TYPE_ID         e.g. pass.com.yourcompany.postoria
  *   APPLE_TEAM_ID              10-character Team ID
  *   APPLE_PASS_CERT            Pass Type ID certificate, PEM, base64-encoded
  *   APPLE_PASS_KEY             its private key, PEM, base64-encoded

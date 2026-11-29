@@ -10,7 +10,7 @@ export function GET() {
   return Response.json(
     {
       applinks: {
-        details: [{ appIDs: [appID], components: [{ '/': '/c/*', comment: 'ECard share links' }] }],
+        details: [{ appIDs: [appID], components: [{ '/': '/c/*', comment: 'Postoria share links' }] }],
       },
       webcredentials: { apps: [appID] },
     },

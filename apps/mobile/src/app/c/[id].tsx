@@ -9,8 +9,8 @@ import { displayName, type PublicCard } from '@/types/card';
 import { S as SP, T } from '@/theme';
 
 /**
- * Opened via a Universal Link (https://<domain>/c/<id>) or the ecard:// scheme,
- * e.g. when the iPhone Camera scans an ECard QR code and the app is installed.
+ * Opened via a Universal Link (https://<domain>/c/<id>) or the postoria:// scheme,
+ * e.g. when the iPhone Camera scans a Postoria QR code and the app is installed.
  */
 export default function OpenCardLink() {
   const { id } = useLocalSearchParams<{ id: string }>();

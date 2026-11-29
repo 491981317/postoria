@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1 style={{ fontSize: 22 }}>This card isn’t available</h1>
         <p style={{ color: "var(--muted)" }}>The link may be wrong, or the owner made the card private or deleted it.</p>
         <Link href="/" style={{ color: "var(--link)", fontWeight: 600, marginTop: 8 }}>
-          Go to ECard
+          Go to Postoria
         </Link>
       </main>
       <SiteFooter />

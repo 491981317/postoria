@@ -1,4 +1,4 @@
-# Generates ECard icons with System.Drawing (no extra packages).
+# Generates Postoria icons with System.Drawing (no extra packages).
 # Usage (from the repo root, in Windows PowerShell):
 #   powershell -ExecutionPolicy Bypass -File scripts/generate-icons.ps1
 Add-Type -AssemblyName System.Drawing
@@ -138,7 +138,7 @@ foreach ($s in @(1, 2, 3)) {
   $g.Clear([System.Drawing.Color]::Transparent)
   Draw-Mark $g ($h * 0.55) ($h / 2) ($h * 0.95) $true '#FFFFFF'
   $font = New-Object System.Drawing.Font 'Segoe UI', ($h * 0.42), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-  $g.DrawString('ECard', $font, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)), ($h * 1.15), ($h * 0.2))
+  $g.DrawString('Postoria', $font, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)), ($h * 1.15), ($h * 0.2))
   $g.Dispose()
   $name = if ($s -eq 1) { 'logo.png' } else { "logo@${s}x.png" }
   Save-Png $bmp (Join-Path $web "lib/pass-assets/$name")

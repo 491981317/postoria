@@ -2,7 +2,7 @@
 // set the env vars (see .env.example) instead of editing code.
 
 export const SITE = {
-  name: 'ECard',
+  name: 'Postoria',
   /** Legal entity shown in the Privacy Policy and Terms. */
   company: process.env.NEXT_PUBLIC_COMPANY_NAME ?? '[Company Name]',
   /** US state whose law governs the Terms. */
@@ -17,5 +17,5 @@ export const SITE = {
 /** Apple Team ID + bundle ID, for Universal Links (apple-app-site-association). */
 export const APPLE_APP = {
   teamId: process.env.APPLE_TEAM_ID,
-  bundleId: process.env.IOS_BUNDLE_ID ?? 'com.example.ecard',
+  bundleId: process.env.IOS_BUNDLE_ID ?? 'com.example.postoria',
 };

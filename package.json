@@ -1,5 +1,5 @@
 {
-  "name": "ecard",
+  "name": "postoria",
   "private": true,
   "scripts": {
     "mobile": "npm --prefix apps/mobile run start",

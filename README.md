@@ -1,4 +1,4 @@
-# ECard 电子名片
+# Postoria 电子名片
 
 面向美国用户：界面为美式英文（文案集中在 `apps/mobile/src/lib/strings.ts`），电话按 (555) 123-4567 显示，字段优先 LinkedIn / Instagram / X，地址点开用 Apple 地图。
 
