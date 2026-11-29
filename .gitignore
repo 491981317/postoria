@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+
+# 环境变量：只提交 .env.example
+.env
+.env.*
+!.env.example
+
+# Supabase CLI 本地文件
+supabase/.temp/
+supabase/.branches/

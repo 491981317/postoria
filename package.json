@@ -1,0 +1,9 @@
+{
+  "name": "ecard",
+  "private": true,
+  "scripts": {
+    "mobile": "npm --prefix apps/mobile run start",
+    "web": "npm --prefix apps/web run dev",
+    "typecheck": "npm --prefix apps/mobile run typecheck && npm --prefix apps/web run typecheck"
+  }
+}
