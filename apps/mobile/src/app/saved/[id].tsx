@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { FieldList } from '@/components/FieldList';
 import { useCards } from '@/data/CardsContext';
 import { vCardUrl } from '@/lib/config';
 import { confirmDestructive, showError } from '@/lib/confirm';
+import { goBack } from '@/lib/nav';
 import { S } from '@/lib/strings';
 import { sortedFields, themeOf } from '@/types/card';
 
@@ -38,7 +39,7 @@ export default function SavedCardScreen() {
     if (!(await confirmDestructive(S.detail.removeConfirm, S.detail.removeFromWallet))) return;
     try {
       await removeSaved(card.id);
-      router.back();
+      goBack();
     } catch (e) {
       showError(e);
     }

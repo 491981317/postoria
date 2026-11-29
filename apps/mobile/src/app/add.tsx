@@ -6,6 +6,7 @@ import { FieldList } from '@/components/FieldList';
 import { HeaderButton } from '@/components/HeaderButton';
 import { useCards } from '@/data/CardsContext';
 import { parseCardId } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import { S } from '@/lib/strings';
 import { sortedFields, themeOf, type PublicCard } from '@/types/card';
 
@@ -60,7 +61,7 @@ export default function AddCardScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => router.back()} /> }} />
+      <Stack.Screen options={{ headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => goBack()} /> }} />
       <Text style={styles.hint}>{S.add.hint}</Text>
       <TextInput
         value={input}

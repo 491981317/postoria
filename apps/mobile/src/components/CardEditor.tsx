@@ -1,10 +1,11 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 import { DraggableList } from '@/components/DraggableList';
 import { HeaderButton } from '@/components/HeaderButton';
 import { showError } from '@/lib/confirm';
+import { goBack } from '@/lib/nav';
 import { S } from '@/lib/strings';
 import { FIELD_TYPES, THEMES, type CardField, type CardInput, type CardTheme, type FieldType } from '@/types/card';
 
@@ -103,7 +104,7 @@ export function CardEditor({
       <Stack.Screen
         options={{
           title: screenTitle,
-          headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => router.back()} disabled={busy} />,
+          headerLeft: () => <HeaderButton label={S.common.cancel} onPress={() => goBack()} disabled={busy} />,
           headerRight: () => <HeaderButton label={S.common.save} bold busy={busy} onPress={save} />,
         }}
       />

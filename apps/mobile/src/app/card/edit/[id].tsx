@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CardEditor } from '@/components/CardEditor';
 import { useCards } from '@/data/CardsContext';
 import { confirmDestructive } from '@/lib/confirm';
+import { goBack } from '@/lib/nav';
 import { S } from '@/lib/strings';
 import { themeOf } from '@/types/card';
 
@@ -27,7 +28,7 @@ export default function EditCardScreen() {
       initial={{ title: card.title, is_public: card.is_public, theme: themeOf(card), fields: card.fields }}
       onSave={async (input) => {
         await updateCard(card.id, input);
-        router.back();
+        goBack({ pathname: '/card/[id]', params: { id: card.id } });
       }}
       onDelete={async () => {
         if (!(await confirmDestructive(S.editor.deleteConfirm, S.editor.deleteCard))) return;
