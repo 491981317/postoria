@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        This Privacy Policy explains how {SITE.company} (“we”, “us”) collects, uses and shares information when you use
+        This Privacy Policy explains how {SITE.operatorIntro} (“we”, “us”), collects, uses and shares information when you use
         the {SITE.name} mobile app and website (the “Service”).
       </p>
 
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        {SITE.company} – {mail}
+        {SITE.name} is operated by {SITE.company}. Contact: {mail}
       </p>
     </LegalPage>
   );

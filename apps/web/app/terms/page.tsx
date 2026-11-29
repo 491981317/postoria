@@ -14,7 +14,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <p>
         These Terms of Service (“Terms”) govern your use of the {SITE.name} mobile app and website (the “Service”)
-        provided by {SITE.company} (“we”, “us”). By using the Service you agree to these Terms and to our{' '}
+        provided by {SITE.operatorIntro} (“we”, “us”). By using the Service you agree to these Terms and to our{' '}
         <Link href="/privacy">Privacy Policy</Link>.
       </p>
 
@@ -119,7 +119,7 @@ export default function TermsPage() {
 
       <h2>12. Contact</h2>
       <p>
-        {SITE.company} – {mail}
+        {SITE.name} is operated by {SITE.company}. Contact: {mail}
       </p>
     </LegalPage>
   );
