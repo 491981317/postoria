@@ -80,8 +80,18 @@ export const THEMES: CardTheme[] = [
 
 export const DEFAULT_THEME = THEMES[0];
 
+const HEX_COLOR = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
+const color = (value: unknown, fallback: string) =>
+  typeof value === 'string' && HEX_COLOR.test(value) ? value : fallback;
+
+/** Card colors with defaults; anything that isn't a hex color is ignored. */
 export function themeOf(card: Pick<Card, 'theme'>): CardTheme {
-  return { ...DEFAULT_THEME, ...card.theme };
+  const t = card.theme ?? {};
+  return {
+    background: color(t.background, DEFAULT_THEME.background),
+    foreground: color(t.foreground, DEFAULT_THEME.foreground),
+    accent: color(t.accent, DEFAULT_THEME.accent),
+  };
 }
 
 /** "Alex Morgan – Work" → "Alex Morgan" */
