@@ -1,15 +1,18 @@
-// 与 supabase/migrations 中 cards 表结构保持一致。
-// apps/mobile/src/types/card.ts 中有一份相同定义，修改时请同步。
+// Mirrors the cards table in supabase/migrations.
+// apps/mobile/src/types/card.ts has the same definitions; keep them in sync.
 
 export type FieldType =
   | 'phone'
   | 'email'
   | 'link'
-  | 'wechat'
-  | 'address'
+  | 'linkedin'
+  | 'instagram'
+  | 'x'
   | 'company'
   | 'job_title'
-  | 'note';
+  | 'address'
+  | 'note'
+  | 'wechat';
 
 export interface CardField {
   type: FieldType;
@@ -24,12 +27,32 @@ export interface CardTheme {
   accent: string;
 }
 
-/** get_public_card(id) 返回的公开字段（不含 owner_id / is_public） */
+/** Row returned by the get_public_card(id) database function. */
 export interface PublicCard {
   id: string;
   title: string;
   fields: CardField[];
-  theme: CardTheme;
+  theme: Partial<CardTheme>;
   schema_version: number;
   updated_at: string;
 }
+
+export const DEFAULT_THEME: CardTheme = { background: '#1F3A5F', foreground: '#FFFFFF', accent: '#F2B134' };
+
+export function themeOf(card: Pick<PublicCard, 'theme'>): CardTheme {
+  return { ...DEFAULT_THEME, ...card.theme };
+}
+
+export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
+  phone: 'Phone',
+  email: 'Email',
+  link: 'Website',
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  x: 'X',
+  company: 'Company',
+  job_title: 'Job Title',
+  address: 'Address',
+  note: 'Note',
+  wechat: 'WeChat',
+};

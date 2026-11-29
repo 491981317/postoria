@@ -1,7 +1,8 @@
+import { fieldHref, formatPhone } from './format';
 import { sortedFields } from './cards';
 import type { PublicCard } from './types';
 
-/** vCard 3.0 文本转义：反斜杠、逗号、分号、换行 */
+/** vCard 3.0 text escaping: backslash, comma, semicolon, newline. */
 function esc(value: string) {
   return value
     .replace(/\\/g, '\\\\')
@@ -10,7 +11,7 @@ function esc(value: string) {
     .replace(/;/g, '\\;');
 }
 
-/** 按 RFC 6350 折行：每行不超过 75 字节（UTF-8），续行以空格开头，不拆开多字节字符 */
+/** Fold lines at 75 octets (UTF-8) without splitting characters (RFC 6350 §3.2). */
 function fold(line: string) {
   const encoder = new TextEncoder();
   const out: string[] = [];
@@ -18,7 +19,7 @@ function fold(line: string) {
   let bytes = 0;
   for (const ch of line) {
     const size = encoder.encode(ch).length;
-    const limit = out.length === 0 ? 75 : 74; // 续行开头的空格占 1 字节
+    const limit = out.length === 0 ? 75 : 74; // continuation lines start with a space
     if (bytes + size > limit) {
       out.push(current);
       current = '';
@@ -31,16 +32,27 @@ function fold(line: string) {
   return out.join('\r\n ');
 }
 
-function normalizeUrl(v: string) {
-  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+/** "Alex Morgan" → N:Morgan;Alex;;; (US order: given name first). */
+function structuredName(full: string) {
+  const parts = full.trim().split(/\s+/);
+  if (parts.length < 2) return `N:;${esc(full)};;;`;
+  const family = parts.pop()!;
+  return `N:${esc(family)};${esc(parts.join(' '))};;;`;
 }
+
+/** Card titles look like "Alex Morgan – Work"; the contact name is the part before the dash. */
+export function contactName(card: PublicCard) {
+  return card.title.split(/\s+[–—\-·|]\s+/)[0].trim() || card.title;
+}
+
+const SOCIAL_TYPE = { linkedin: 'linkedin', instagram: 'instagram', x: 'twitter' } as const;
 
 export function buildVCard(card: PublicCard, cardUrl: string) {
   const fields = sortedFields(card).filter((f) => f.value.trim());
-  const name = card.title.split('·')[0].trim() || card.title;
+  const name = contactName(card);
   const notes: string[] = [];
 
-  const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${esc(name)}`, `N:;${esc(name)};;;`];
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${esc(name)}`, structuredName(name)];
 
   const company = fields.find((f) => f.type === 'company');
   if (company) lines.push(`ORG:${esc(company.value)}`);
@@ -50,23 +62,29 @@ export function buildVCard(card: PublicCard, cardUrl: string) {
   for (const f of fields) {
     switch (f.type) {
       case 'phone':
-        lines.push(`TEL;TYPE=CELL:${esc(f.value)}`);
+        lines.push(`TEL;TYPE=CELL:${esc(formatPhone(f.value))}`);
         break;
       case 'email':
         lines.push(`EMAIL;TYPE=INTERNET:${esc(f.value)}`);
         break;
       case 'link':
-        lines.push(`URL:${esc(normalizeUrl(f.value))}`);
+        lines.push(`URL:${esc(fieldHref(f)!)}`);
+        break;
+      case 'linkedin':
+      case 'instagram':
+      case 'x':
+        // iOS Contacts shows these under "Social Profiles".
+        lines.push(`X-SOCIALPROFILE;TYPE=${SOCIAL_TYPE[f.type]}:${esc(fieldHref(f)!)}`);
         break;
       case 'address':
+        // Single-line address goes in the street component; Contacts displays it as typed.
         lines.push(`ADR;TYPE=WORK:;;${esc(f.value)};;;;`);
         break;
       case 'wechat':
-        // iOS 通讯录没有微信字段，放到备注里
-        notes.push(`${f.label || '微信'}: ${f.value}`);
+        notes.push(`${f.label || 'WeChat'}: ${f.value}`);
         break;
       case 'note':
-        notes.push(f.label ? `${f.label}: ${f.value}` : f.value);
+        notes.push(f.label && f.label !== 'Note' ? `${f.label}: ${f.value}` : f.value);
         break;
       default:
         break;

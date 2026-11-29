@@ -1,9 +1,10 @@
 import { getPublicCard } from '@/lib/cards';
-import { buildVCard } from '@/lib/vcard';
+import { buildVCard, contactName } from '@/lib/vcard';
 
 /**
- * 名片链接的域名：优先用 NEXT_PUBLIC_SITE_URL（线上应设置）；
- * 未设置时用请求的 Host 头（request.url 在监听 0.0.0.0 时会变成 http://0.0.0.0:3000）。
+ * Domain written into the vCard's card link: NEXT_PUBLIC_SITE_URL in production,
+ * otherwise the request's Host header (request.url is http://0.0.0.0:3000 when
+ * the dev server listens on all interfaces).
  */
 function siteOrigin(request: Request) {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
@@ -22,13 +23,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const cardUrl = new URL(`/c/${card.id}`, siteOrigin(request)).toString();
   const body = buildVCard(card, cardUrl);
-  const filename = `${card.title.split('·')[0].trim() || 'contact'}.vcf`;
+  const filename = `${contactName(card)}.vcf`;
+  const asciiName = filename.replace(/[^\x20-\x7E]/g, '').replace(/["\\]/g, '') || 'contact.vcf';
 
   return new Response(body, {
     headers: {
       'Content-Type': 'text/vcard; charset=utf-8',
-      // ASCII 回退名 + UTF-8 文件名（中文名在 iOS Safari 下正常显示）
-      'Content-Disposition': `attachment; filename="contact.vcf"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      'Content-Disposition': `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
       'Cache-Control': 'no-store',
     },
   });
