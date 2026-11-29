@@ -46,10 +46,12 @@ cd apps/web && npm install
 | 部分 | 位置 |
 |---|---|
 | 网站 | https://postoria.us.com（Vercel 项目 `postoria`，Root Directory `apps/web`，推送 `main` 自动部署） |
+| App 网页版 | https://app.postoria.us.com（Vercel 项目 `postoria-app`，Root Directory `apps/mobile`，构建见 `apps/mobile/vercel.json`；环境变量 `EXPO_PUBLIC_SUPABASE_URL`、`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`、`EXPO_PUBLIC_WEB_BASE_URL`） |
+| iOS 云端构建 | Expo 项目 `@miaomiaogong/postoria`；模拟器包：`eas build -p ios --profile simulator` |
 | 代码 | GitHub 私有仓库 `491981317/postoria` |
 | 数据库/登录/存储 | Supabase 项目 `ecard`（美国东部） |
 | 发信 | Resend，域名 `postoria.us.com`，发件人 `Postoria <no-reply@postoria.us.com>` |
-| DNS | Porkbun：根域名 A → Vercel；`resend._domainkey`、`rsend`、`send`、`_dmarc` → Resend |
+| DNS | Porkbun：根域名 A → Vercel；`app` CNAME → Vercel；`resend._domainkey`、`rsend`、`send`、`_dmarc` → Resend；MX/SPF → Porkbun 邮件转发（support@ → 个人邮箱） |
 
 Vercel 环境变量：`SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`NEXT_PUBLIC_SITE_URL`。
 
