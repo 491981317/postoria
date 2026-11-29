@@ -1,6 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -49,6 +50,17 @@ export default function SignInScreen() {
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Collapse the illustration while the keyboard is up so the form (and the code field) stays visible.
+  const [keyboardUp, setKeyboardUp] = useState(false);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardUp(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardUp(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -78,7 +90,8 @@ export default function SignInScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={styles.hero}>
+      <SafeAreaView edges={['top']} style={[styles.hero, keyboardUp && styles.heroCompact]}>
+        {!keyboardUp ? (
         <View style={styles.stack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {SAMPLES.map((card, i) => (
             <CardFace
@@ -93,8 +106,9 @@ export default function SignInScreen() {
             />
           ))}
         </View>
+        ) : null}
         <Text style={styles.brand}>{S.signIn.title}</Text>
-        <Text style={styles.tagline}>{S.signIn.tagline}</Text>
+        {!keyboardUp ? <Text style={styles.tagline}>{S.signIn.tagline}</Text> : null}
       </SafeAreaView>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetWrap}>
@@ -193,6 +207,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0B1220' },
   hero: { flex: 1, minHeight: 300, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: SP.xl },
+  heroCompact: { minHeight: 0, paddingBottom: SP.md },
   stack: { width: 260, height: 220, marginBottom: SP.lg },
   sample: { position: 'absolute', left: 0, right: 0 },
   brand: { fontSize: 40, fontWeight: '900', color: '#FFFFFF', letterSpacing: -1 },
