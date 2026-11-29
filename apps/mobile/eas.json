@@ -4,6 +4,11 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "simulator": {
+      "distribution": "internal",
+      "environment": "preview",
+      "ios": { "simulator": true, "resourceClass": "default" }
+    },
     "preview": {
       "distribution": "internal",
       "environment": "preview",

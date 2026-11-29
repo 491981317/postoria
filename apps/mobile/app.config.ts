@@ -74,4 +74,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: {
     typedRoutes: true,
   },
+  owner: 'miaomiaogong',
+  extra: {
+    ...config.extra,
+    eas: { projectId: '34dc447e-3961-45d6-83f9-4b86cc05933e' },
+  },
 });
