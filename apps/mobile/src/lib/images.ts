@@ -1,3 +1,5 @@
+import * as Crypto from 'expo-crypto';
+
 import { supabase } from '@/lib/supabase';
 
 export const IMAGE_BUCKET = 'card-images';
@@ -10,9 +12,9 @@ export function imageUrl(path: string | null | undefined): string | null {
 
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
+/** Unguessable file name: the bucket is public, so the name is what keeps an image private. */
 function randomName() {
-  const part = () => Math.random().toString(36).slice(2, 10);
-  return `${Date.now().toString(36)}-${part()}${part()}`;
+  return Crypto.randomUUID();
 }
 
 /** Uploads a local image (file:// or blob: URI) to the user's folder and returns its storage path. */

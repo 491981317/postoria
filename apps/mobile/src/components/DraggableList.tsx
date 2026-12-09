@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, PanResponder, View } from 'react-native';
+import { Animated, PanResponder, View, type ViewStyle } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { C } from '@/theme';
+
+// userSelect is a react-native-web style (stops text selection while dragging);
+// it isn't in the native ViewStyle type and has no effect on iOS.
+const userSelect = (value: 'auto' | 'none') => ({ userSelect: value }) as ViewStyle;
 
 /**
  * 只用 React Native 自带的 PanResponder + Animated 实现的拖动排序列表，
@@ -74,7 +78,7 @@ export function DraggableList<T>({
 
   return (
     // userSelect: avoid selecting text while dragging on web (no effect on iOS)
-    <View style={{ height: rowHeight * count, userSelect: dragIndex === null ? 'auto' : 'none' }}>
+    <View style={[{ height: rowHeight * count }, userSelect(dragIndex === null ? 'auto' : 'none')]}>
       {items.map((item, index) => {
         let shift = 0;
         if (dragIndex !== null && hoverIndex !== null && index !== dragIndex) {
@@ -136,7 +140,7 @@ function Row({
       {...responder.panHandlers}
       hitSlop={8}
       accessibilityLabel="Reorder"
-      style={{ width: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', userSelect: 'none' }}
+      style={[{ width: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }, userSelect('none')]}
     >
       <Icon name="reorder-three" size={22} color={C.tertiary} />
     </View>
